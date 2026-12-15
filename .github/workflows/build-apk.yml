@@ -1,0 +1,43 @@
+name: Build debug APK
+
+# Builds an installable debug APK on every push / pull request, and when you press
+# "Run workflow" in the Actions tab. Download it from the run page under "Artifacts".
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameNightScorer-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      # Runs after the APK is uploaded, so a failing test never blocks you from getting the app,
+      # but it still turns the run red so you notice.
+      - name: Run tests
+        run: ./gradlew testDebugUnitTest
+
+      - name: Upload test report (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: app/build/reports/tests/
