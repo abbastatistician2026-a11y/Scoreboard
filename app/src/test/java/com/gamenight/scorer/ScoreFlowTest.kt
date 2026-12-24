@@ -289,4 +289,27 @@ class ScoreFlowTest {
         assertEquals(listOf("A", "B"), GameCodec.decodeRounds(" A , ,B"))
         assertEquals(GameEntity(name = "x").type, ScoringType.TAP)
     }
+
+    @Test
+    fun addingATeamAfterRemovingOneDoesNotRepeatAName() = runBlocking {
+        val eventId = repo.createEvent("Names")
+        val second = repo.dao.getTeams(eventId)[1]
+        assertTrue(repo.removeTeam(eventId, second.id))
+        assertTrue(repo.addTeam(eventId))
+        val names = repo.dao.getTeams(eventId).map { it.name }
+        assertEquals(names.size, names.toSet().size)
+        assertEquals("Team 2", names.last())
+    }
+
+    @Test
+    fun aGameAddedBackGoesToTheEnd() = runBlocking {
+        repo.seedDefaultGames()
+        val eventId = repo.createEvent("Order")
+        val first = repo.dao.getEventGameLinks(eventId).first().gameId
+        repo.removeGameFromEvent(eventId, first)
+        repo.addGameToEvent(eventId, first)
+        val links = repo.dao.getEventGameLinks(eventId)
+        assertEquals(first, links.last().gameId)
+        assertEquals(links.size, links.map { it.position }.toSet().size)
+    }
 }

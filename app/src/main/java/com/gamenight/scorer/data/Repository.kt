@@ -78,7 +78,9 @@ class Repository(private val db: AppDatabase) {
         val color = TEAM_COLORS.firstOrNull { it !in usedColors } ?: TEAM_COLORS[teams.size % TEAM_COLORS.size]
         dao.insertTeam(
             TeamEntity(
-                eventId = eventId, name = "Team ${teams.size + 1}", color = color,
+                // The first "Team n" not in use, so removing and adding never makes two teams with one name.
+                eventId = eventId, color = color,
+                name = generateSequence(1) { it + 1 }.map { "Team $it" }.first { n -> teams.none { it.name == n } },
                 position = (teams.maxOfOrNull { it.position } ?: -1) + 1,
             ),
         )
@@ -136,7 +138,9 @@ class Repository(private val db: AppDatabase) {
     suspend fun addGameToEvent(eventId: Long, gameId: Long) = db.withTransaction {
         val links = dao.getEventGameLinks(eventId)
         if (links.none { it.gameId == gameId }) {
-            dao.insertEventGame(EventGameEntity(eventId = eventId, gameId = gameId, position = links.size))
+            // After a game has been removed, links.size can repeat a position that is still in use.
+            val position = (links.maxOfOrNull { it.position } ?: -1) + 1
+            dao.insertEventGame(EventGameEntity(eventId = eventId, gameId = gameId, position = position))
         }
     }
 
