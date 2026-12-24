@@ -2,6 +2,7 @@
 
 package com.gamenight.scorer.ui
 
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -120,7 +121,7 @@ fun LeaderboardScreen(vm: MainViewModel, eventId: Long, onBack: () -> Unit) {
                     Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Row(Modifier.width(110.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(12.dp).clip(CircleShape).background(Color(s.team.color)))
-                            Text(s.team.name, Modifier.padding(start = 6.dp), maxLines = 1)
+                            Text(s.team.name, Modifier.padding(start = 6.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         games.forEach { g ->
                             Text(ScoreCalc.total(entries, s.team.id, g.id).toString(), Modifier.width(96.dp), textAlign = TextAlign.Center)
@@ -157,7 +158,7 @@ private fun WinnerReveal(winners: List<ScoreCalc.Standing>, onClose: () -> Unit)
         Box(Modifier.fillMaxSize().background(bg)) {
             Confetti()
             Column(
-                Modifier.fillMaxSize().padding(32.dp),
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
                 verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text("🏆", fontSize = 96.sp)

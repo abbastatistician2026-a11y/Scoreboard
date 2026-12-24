@@ -2,6 +2,8 @@
 
 package com.gamenight.scorer.ui
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -168,7 +170,7 @@ fun LiveScreen(
 
         if (showRules) {
             ModalBottomSheet(onDismissRequest = { showRules = false }) {
-                Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
                     Text(current.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Text("Rules", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 12.dp))
                     Text(
@@ -252,7 +254,8 @@ private fun TimerBar(vm: MainViewModel) {
         Column(Modifier.weight(1f)) {
             Text(
                 if (finished) "Time's up!" else "%d:%02d".format(secs / 60, secs % 60),
-                style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold,
+                style = if (finished) MaterialTheme.typography.titleLarge else MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold,
+                maxLines = 1,
                 color = if (finished) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onBackground,
             )
             LinearProgressIndicator(
