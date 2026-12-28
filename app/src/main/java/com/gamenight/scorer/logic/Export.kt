@@ -104,7 +104,11 @@ object Export {
     private fun exportsDir(context: Context): File =
         File(context.cacheDir, "exports").apply { mkdirs() }
 
-    private fun safeName(s: String) = s.replace(Regex("[^A-Za-z0-9._-]+"), "_").ifEmpty { "event" }
+    /** A file name from the event name. Letters of every language stay, so Tamil names survive. */
+    internal fun safeName(s: String) = s.replace(Regex("[^\\p{L}\\p{M}\\p{N}._-]+"), "_").trim('_').ifEmpty { "event" }
+
+    /** The mark at the start tells Excel the file is UTF-8, so non-English names are not garbled. */
+    internal fun csvFileText(csv: String) = "\uFEFF" + csv
 
     /** Opens the Android share sheet for [file]. */
     private fun share(context: Context, file: File, mime: String, title: String) {
@@ -120,7 +124,7 @@ object Export {
 
     fun shareCsv(context: Context, eventName: String, csv: String) {
         val f = File(exportsDir(context), "${safeName(eventName)}_results.csv")
-        f.writeText(csv)
+        f.writeText(csvFileText(csv))
         share(context, f, "text/csv", "$eventName results")
     }
 
